@@ -51,7 +51,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Try uploading `sample-data/facebook_lead_export.csv` — it's a deliberately messy file (combined name columns, multiple emails/phones in one cell, a junk row with no contact info, mixed date formats) to exercise the AI mapping and skip logic.
+Open [http://localhost:3000](http://localhost:3000). Try uploading `sample-data/facebook_lead_export.csv` — it's a messy file (combined name columns, multiple emails/phones in one cell, a junk row with no contact info, mixed date formats) to exercise the AI mapping and skip logic.
 
 ## Environment variables
 
@@ -91,11 +91,10 @@ Add `GEMINI_API_KEY` under Project Settings → Environment Variables, then rede
 
 Row limit per request: 2000 (split larger files client-side if needed).
 
-## Design decisions / trade-offs (given time constraints)
+## Design decisions
 
-- **No database** — the brief marks this optional; the app is stateless per the "Bonus points" allowance.
+- **No database** — the app is stateless.
 - **Batches run in parallel** (`Promise.all`) rather than sequentially, trading a bit of rate-limit risk for much faster imports on larger files. `BATCH_SIZE` and retry count are both easy to tune in `lib/ai-extract.ts`.
-- **Server-side validation is defense-in-depth**: even though the prompt strictly constrains `crm_status`/`data_source` to fixed enums, the server re-validates and blanks any value that doesn't match, so a model slip-up never corrupts the CRM data.
 - **Dark mode** included as a lightweight toggle (bonus point) rather than full theme persistence.
 
 ## Possible next steps
